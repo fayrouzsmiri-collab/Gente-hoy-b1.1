@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camino B1 · Español con Gente Hoy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FAF3E7;
+    --paper:#F3EBDA;
+    --ink:#1B2A4A;
+    --terracota:#C1502E;
+    --terracota-dark:#9c3d21;
+    --saffron:#E8A93B;
+    --teal:#1F7A6C;
+    --cochineal:#A32638;
+    --line: rgba(27,42,74,.14);
+    font-size: 16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(27,42,74,.08) 1px, transparent 1.6px);
+    background-size: 22px 22px;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  h1,h2,h3,.display{font-family:'Bricolage Grotesque',sans-serif;}
+  button{font-family:inherit;}
+
+  /* ---------- topbar ---------- */
+  #topbar{
+    position:sticky; top:0; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; padding:12px 20px;
+    background:var(--cream);
+    border-bottom:3px solid var(--ink);
+  }
+  #topbar .brand{display:flex; align-items:center; gap:10px;}
+  #topbar .brand .tile-logo{
+    width:34px; height:34px; border-radius:9px; background:var(--terracota);
+    position:relative; box-shadow: 3px 3px 0 var(--ink);
+  }
+  #topbar .brand .tile-logo::after{
+    content:""; position:absolute; inset:6px;
+    background:
+      radial-gradient(circle at 0 0, transparent 5px, var(--saffron) 5.5px) top left,
+      radial-gradient(circle at 100% 100%, transparent 5px, var(--saffron) 5.5px) bottom right;
+    background-size:50% 50%; background-repeat:no-repeat;
+    background-position: top left, bottom right;
+    border-radius:4px;
+  }
+  #topbar h1{font-size:1.05rem; margin:0; letter-spacing:.2px;}
+  #topbar h1 span{color:var(--terracota);}
+  .stats{display:flex; align-items:center; gap:16px;}
+  .stat{display:flex; align-items:center; gap:6px; font-weight:700; font-size:.95rem;}
+  .stat .ico{font-size:1.1rem;}
+  #hearts{display:flex; gap:3px;}
+  .heart{width:18px;height:18px; display:inline-block;}
+  .heart svg{width:100%;height:100%;}
+
+  main{max-width:760px; margin:0 auto; padding:28px 18px 80px;}
+  .hidden{display:none !important;}
+
+  /* ---------- home / trail ---------- */
+  #home .intro{
+    background:var(--ink); color:var(--cream);
+    border-radius:18px; padding:22px 24px; margin-bottom:36px;
+    position:relative; overflow:hidden;
+  }
+  #home .intro::before{
+    content:""; position:absolute; right:-30px; top:-30px; width:140px; height:140px;
+    background: conic-gradient(var(--saffron) 0 25%, var(--terracota) 0 50%, var(--teal) 0 75%, var(--saffron) 0 100%);
+    border-radius:50%; opacity:.18;
+  }
+  #home .intro h2{margin:0 0 6px; font-size:1.5rem;}
+  #home .intro p{margin:0; opacity:.85; line-height:1.5; max-width:46ch;}
+
+  .trail{position:relative; padding:10px 0 20px; margin-left:6px;}
+  .trail::before{
+    content:""; position:absolute; left:39px; top:10px; bottom:10px; width:3px;
+    background-image: linear-gradient(var(--ink) 60%, transparent 0%);
+    background-size: 3px 14px; background-repeat:repeat-y;
+    opacity:.35;
+  }
+  .node-row{display:flex; align-items:center; gap:18px; position:relative; margin-bottom:34px;}
+  .node-row:nth-child(even){flex-direction:row-reverse; text-align:right;}
+  .node{
+    width:78px; height:78px; border-radius:20px; border:3px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; font-size:2rem;
+    background:var(--paper); cursor:pointer; flex-shrink:0; position:relative;
+    box-shadow:4px 4px 0 var(--ink);
+    transition: transform .12s ease;
+  }
+  .node:hover{transform:translateY(-2px);}
+  .node:active{transform:translateY(1px); box-shadow:2px 2px 0 var(--ink);}
+  .node.locked{background:#e6ddc9; color:#a99f88; cursor:not-allowed; box-shadow:2px 2px 0 var(--line);}
+  .node.locked:hover{transform:none;}
+  .node.done{background:var(--teal); color:var(--cream);}
+  .node.current{background:var(--terracota); color:var(--cream); animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:4px 4px 0 var(--ink);}50%{box-shadow:4px 4px 0 var(--ink), 0 0 0 6px rgba(193,80,46,.18);}}
+  .node .stars{position:absolute; bottom:-10px; left:50%; transform:translateX(-50%); font-size:.7rem; letter-spacing:1px; white-space:nowrap;}
+  .node-info h3{margin:0 0 3px; font-size:1.05rem;}
+  .node-info p{margin:0; font-size:.85rem; color:#5b6478; max-width:32ch;}
+  .node-row:nth-child(even) .node-info p{margin-left:auto;}
+
+  /* ---------- lesson ---------- */
+  #lesson{max-width:640px; margin:0 auto;}
+  .progressbar{display:flex; gap:5px; margin-bottom:26px;}
+  .progressbar .seg{flex:1; height:9px; border-radius:5px; background:var(--line); overflow:hidden;}
+  .progressbar .seg.filled{background:var(--terracota);}
+
+  .card{
+    background:var(--paper); border:3px solid var(--ink); border-radius:18px;
+    padding:26px 24px; box-shadow:6px 6px 0 var(--ink); margin-bottom:22px;
+  }
+  .card .unit-tag{
+    display:inline-block; font-size:.72rem; text-transform:uppercase; letter-spacing:1.4px;
+    background:var(--ink); color:var(--cream); padding:4px 10px; border-radius:20px; margin-bottom:14px;
+  }
+  .card .prompt{font-size:1.3rem; font-weight:700; line-height:1.4; font-family:'Bricolage Grotesque',sans-serif;}
+  .card .prompt .blank{
+    display:inline-block; min-width:80px; border-bottom:3px dotted var(--terracota); padding:0 4px;
+  }
+  .card .hint{margin-top:8px; font-size:.85rem; color:#6b7385; font-style:italic;}
+
+  .options{display:grid; gap:10px; margin-top:20px;}
+  .opt{
+    text-align:left; padding:13px 16px; border-radius:12px; border:2.5px solid var(--ink);
+    background:var(--cream); font-size:1.02rem; cursor:pointer; font-weight:600;
+    transition: transform .08s ease;
+  }
+  .opt:hover{background:#fff; transform:translateX(3px);}
+  .opt.selected{background:var(--saffron);}
+  .opt.correct{background:var(--teal); color:var(--cream); border-color:var(--teal);}
+  .opt.wrong{background:var(--cochineal); color:var(--cream); border-color:var(--cochineal);}
+  .opt:disabled{cursor:default;}
+  .opt:disabled:hover{transform:none;}
+
+  .fillrow{display:flex; gap:10px; margin-top:20px;}
+  #fillInput{
+    flex:1; padding:13px 14px; border-radius:12px; border:2.5px solid var(--ink);
+    background:var(--cream); font-size:1.05rem; font-family:inherit; font-weight:600;
+  }
+  #fillInput:focus{outline:3px solid var(--saffron); outline-offset:1px;}
+
+  .feedback{
+    margin-top:18px; padding:14px 16px; border-radius:12px; font-weight:700; display:flex; gap:10px; align-items:center;
+  }
+  .feedback.ok{background:rgba(31,122,108,.14); color:var(--teal);}
+  .feedback.ko{background:rgba(163,38,56,.1); color:var(--cochineal);}
+  .feedback .explain{display:block; font-weight:500; font-size:.9rem; margin-top:3px; color:var(--ink); opacity:.85;}
+
+  .actions{display:flex; justify-content:flex-end; margin-top:20px;}
+  .btn{
+    padding:12px 26px; border-radius:12px; border:3px solid var(--ink); background:var(--ink);
+    color:var(--cream); font-weight:700; font-size:1rem; cursor:pointer; box-shadow:4px 4px 0 var(--ink);
+  }
+  .btn.primary{background:var(--terracota); border-color:var(--ink);}
+  .btn:hover{transform:translateY(-2px);}
+  .btn:active{transform:translateY(1px); box-shadow:2px 2px 0 var(--ink);}
+  .btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+  .btn.ghost{background:transparent; color:var(--ink); box-shadow:none;}
+
+  .backlink{background:none; border:none; color:var(--ink); font-weight:700; cursor:pointer; margin-bottom:16px; font-size:.95rem; padding:6px 0;}
+  .backlink:hover{text-decoration:underline;}
+
+  details.grammar{margin:0 0 24px; border:2.5px dashed var(--ink); border-radius:14px; padding:6px 16px; background:rgba(232,169,59,.12);}
+  details.grammar summary{cursor:pointer; font-weight:700; padding:10px 0;}
+  details.grammar .g-body{font-size:.92rem; line-height:1.6; padding-bottom:12px;}
+  details.grammar code{background:var(--cream); padding:1px 6px; border-radius:5px; font-family:'JetBrains Mono',monospace; font-size:.85em;}
+
+  /* ---------- end screens ---------- */
+  .endscreen{text-align:center; padding:40px 20px;}
+  .endscreen .big{font-size:3.4rem; margin-bottom:6px;}
+  .endscreen h2{margin:0 0 8px; font-size:1.8rem;}
+  .endscreen p{color:#5b6478; margin:0 0 26px;}
+  .endstats{display:flex; justify-content:center; gap:26px; margin-bottom:30px;}
+  .endstats .es{text-align:center;}
+  .endstats .es .n{font-size:1.6rem; font-weight:800; font-family:'JetBrains Mono',monospace;}
+  .endstats .es .l{font-size:.78rem; color:#6b7385; text-transform:uppercase; letter-spacing:1px;}
+
+  footer{max-width:760px; margin:0 auto; padding:20px 18px 50px; text-align:center; font-size:.8rem; color:#8a8f9c;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+  @media (max-width:520px){
+    .node-row, .node-row:nth-child(even){flex-direction:row; text-align:left;}
+    .node-row:nth-child(even) .node-info p{margin-left:0;}
+    .node{width:64px; height:64px; font-size:1.6rem;}
+    #topbar h1{display:none;}
+    .card .prompt{font-size:1.12rem;}
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="brand">
+    <div class="tile-logo"></div>
+    <h1>Camino <span>B1</span> · basado en <em>Gente Hoy 2</em></h1>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="ico">🔥</span><span id="streakCount" class="mono">0</span></div>
+    <div class="stat"><span class="ico">⭐</span><span id="xpCount" class="mono">0</span></div>
+    <div class="stat hidden" id="heartsStat"><span id="hearts"></span></div>
+  </div>
+</div>
+
+<main>
+
+  <!-- ============ HOME ============ -->
+  <section id="home">
+    <div class="intro">
+      <h2>Bienvenue sur ton camino de espagnol</h2>
+      <p>Six unités, tirées directement du manuel <strong>Gente Hoy 2</strong> (niveau B1) : vocabulaire, verbes de type <em>gustar</em>, conditionnel, passés (imparfait / indéfini / plus-que-parfait), impératif de santé, et subjonctif dans les relatives. Suis le chemin d'azulejos, unité après unité.</p>
+    </div>
+    <div class="trail" id="trail"></div>
+  </section>
+
+  <!-- ============ LESSON ============ -->
+  <section id="lesson" class="hidden">
+    <button class="backlink" id="backBtn">← Retour au camino</button>
+    <details class="grammar" id="grammarBox">
+      <summary>📖 Grammaire éclair de l'unité</summary>
+      <div class="g-body" id="grammarText"></div>
+    </details>
+    <div class="progressbar" id="progressbar"></div>
+    <div class="card" id="qCard"></div>
+  </section>
+
+  <!-- ============ END OF LESSON ============ -->
+  <section id="summary" class="hidden">
+    <div class="endscreen">
+      <div class="big">🏆</div>
+      <h2>¡Unidad completada!</h2>
+      <p id="summaryStars"></p>
+      <div class="endstats">
+        <div class="es"><div class="n" id="sumCorrect">0/0</div><div class="l">Réponses justes</div></div>
+        <div class="es"><div class="n" id="sumXp">+0</div><div class="l">XP gagnés</div></div>
+      </div>
+      <button class="btn primary" id="continueBtn">Continuer le camino</button>
+    </div>
+  </section>
+
+  <!-- ============ OUT OF HEARTS ============ -->
+  <section id="gameover" class="hidden">
+    <div class="endscreen">
+      <div class="big">💔</div>
+      <h2>Plus de cœurs pour l'instant</h2>
+      <p>Relis la grammaire éclair et retente l'unité — chaque erreur est une occasion d'apprendre.</p>
+      <button class="btn primary" id="retryBtn">Réessayer l'unité</button>
+      <br><br>
+      <button class="btn ghost" id="homeFromOverBtn">Retour au camino</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>Contenu construit à partir des unités 0 à 5 de <em>Gente Hoy 2 – Libro del alumno</em> (Difusión). Fait pour progresser vers le B2 — ¡ánimo!</footer>
+
+<script>
+/* =========================================================
+   DATA — 6 units drawn from Gente Hoy 2 (units 0–5)
+   ========================================================= */
+const UNITS = [
+  {
+    id:0, icon:'✏️', title:'Gente en clase', subtitle:'Stratégies d\'apprentissage',
+    grammar:`<strong>me parece/n</strong> + adjectif (accord avec ce qui suit : singulier si infinitif/action, pluriel si nom pluriel) · <strong>me cuesta/n</strong> = "j'ai du mal à" · gérondif (<code>-ando/-iendo</code>) pour exprimer le moyen ("aprendo escuchando") · <strong>por</strong> = cause, <strong>porque</strong> = parce que, <strong>para</strong> = but/finalité.`,
+    questions:[
+      {type:'mcq', prompt:'Ver películas en versión original ___ muy útil.', options:['me parece','me parecen','me interesan'], answer:0, explain:'"Ver películas" (infinitif) = sujet singulier → me parece.'},
+      {type:'fill', prompt:'Los ejercicios de gramática ___ (parecer) aburridos a Neus.', answer:['parecen'], explain:'"Los ejercicios" est pluriel → parecen.'},
+      {type:'mcq', prompt:'Aprendo mucho vocabulario ___ canciones en español.', options:['escuchar','escuchando','escucho'], answer:1, explain:'Le gérondif exprime le moyen : escuchando.'},
+      {type:'fill', prompt:'Estudio español ___ me interesa la cultura hispanohablante.', answer:['porque'], explain:'"Porque" introduit la cause, comme une phrase complète.'},
+      {type:'mcq', prompt:'Trabajo mucho ___ aprender bien el idioma.', options:['por','porque','para'], answer:2, explain:'"Para + infinitivo" exprime la finalité : dans quel but.'},
+      {type:'fill', prompt:'___ mí me cuesta mucho pronunciar bien la erre.', answer:['A'], explain:'"A mí me cuesta..." — structure emphatique avec le pronom tonique.'},
+      {type:'mcq', prompt:'Quelle phrase signifie « je trouve utile de regarder des vidéos » ?', options:['Me parece útil ver vídeos.','Me gustan los vídeos útiles.','Veo vídeos útiles.'], answer:0, explain:'"Me parece útil + infinitivo" = je trouve utile de...'},
+      {type:'fill', prompt:'Los verbos irregulares ___ (costar) mucho a los principiantes.', answer:['cuestan'], explain:'Sujet pluriel "los verbos" → cuestan.'}
+    ]
+  },
+  {
+    id:1, icon:'🤝', title:'Gente que se conoce', subtitle:'Caractère, goûts et conditionnel',
+    grammar:`Verbes type <strong>gustar</strong> : pronom (me/te/le/nos/os/les) + verbe accordé avec ce qui suit (encantar, interesar, preocupar, molestar...). <strong>Conditionnel</strong> = infinitif + <code>-ía, -ías, -ía, -íamos, -íais, -ían</code>. Radicaux irréguliers : decir→dir-, hacer→har-, poder→podr-, poner→pondr-, querer→querr-, saber→sabr-, salir→saldr-, tener→tendr-, haber→habr-.`,
+    questions:[
+      {type:'mcq', prompt:'A mí ___ encantan las motos.', options:['me','te','le'], answer:0, explain:'"A mí" annonce le pronom "me".'},
+      {type:'fill', prompt:'A nosotros ___ preocupa mucho el futuro.', answer:['nos'], explain:'"A nosotros" → pronom "nos".'},
+      {type:'mcq', prompt:'Yo ___ (viajar) por toda Latinoamérica si pudiera.', options:['viajaría','viajaba','viajaré'], answer:0, explain:'Conditionnel régulier : infinitif + -ía.'},
+      {type:'fill', prompt:'Ellos ___ (tener) que estudiar más para el examen.', answer:['tendrían'], explain:'Radical irrégulier tendr- + terminaison -ían (3e pers. pluriel).'},
+      {type:'mcq', prompt:'¿Qué ___ (hacer) tú en mi lugar?', answer:0, options:['harías','harías tú','harás'], explain:'"tú" → radical har- + terminaison -ías = harías.'},
+      {type:'fill', prompt:'Nosotros ___ (poder) ayudarte mañana por la tarde.', answer:['podríamos'], explain:'Radical podr- + -íamos (1re pers. pluriel).'},
+      {type:'mcq', prompt:'¿Vosotros ___ (saber) la respuesta a esta pregunta?', options:['sabríais','sabríamos','sabrían'], answer:0, explain:'"vosotros" → sabr- + -íais.'},
+      {type:'fill', prompt:'¿Tú ___ (poner) la mesa si te lo pido?', answer:['pondrías'], explain:'"tú" → pondr- + -ías.'}
+    ]
+  },
+  {
+    id:2, icon:'🎬', title:'Gente que lo pasa bien', subtitle:'Planes, citas y ocio',
+    grammar:`<strong>Apetecer</strong> fonctionne comme gustar (me apetece / me apetecen). <strong>Quedar</strong> = se donner rendez-vous ; <strong>quedarse</strong> = rester. Pour refuser une invitation poliment : « Me encantaría, pero... es que + excuse ». Superlatif informel : <code>-ísimo/a</code> (buenísima, divertidísima).`,
+    questions:[
+      {type:'mcq', prompt:'¿Te ___ ir al cine esta tarde?', options:['apetece','apeteces','gustas'], answer:0, explain:'"Apetecer" s\'accorde avec ce qui suit (ir al cine, singulier) → apetece.'},
+      {type:'fill', prompt:'Esta noche ___ (quedarse) en casa viendo una peli.', answer:['me quedo'], explain:'"Quedarse" = rester ; 1re pers. sing. présent : me quedo.'},
+      {type:'mcq', prompt:'¿A qué hora ___ delante del cine?', options:['quedamos','nos quedamos','apetecemos'], answer:0, explain:'"Quedar" (sans -se) = fixer un rendez-vous : ¿quedamos?'},
+      {type:'fill', prompt:'Me encantaría, pero es que esta tarde no me ___ bien.', answer:['viene'], explain:'"No me viene bien" = ça ne m\'arrange pas.'},
+      {type:'mcq', prompt:'Choisis la meilleure façon de refuser poliment une invitation :', options:['Me encantaría, pero esta tarde no puedo.','No quiero ir contigo.','Ni idea.'], answer:0, explain:'Formule polie type "excusarse y rechazar".'},
+      {type:'fill', prompt:'Es una película ___ (muy buena, forme en -ísima).', answer:['buenísima'], explain:'Superlatif : bueno → buenísimo/a.'},
+      {type:'mcq', prompt:'"Sale Antonio Banderas en la película" veut dire :', options:['Il joue dedans.','Il sort du cinéma.','Il l\'a réalisée.'], answer:0, explain:'"Salir" + film = jouer dans / apparaître dans.'},
+      {type:'fill', prompt:'¿Por qué no ___ (ir, nosotros) al concierto el sábado?', answer:['vamos'], explain:'Proposer avec "¿Por qué no + presente?" : vamos.'}
+    ]
+  },
+  {
+    id:3, icon:'🕵️', title:'Gente de novela', subtitle:'Los tiempos del pasado',
+    grammar:`<strong>Indefinido</strong> : action ponctuelle achevée qui fait avancer le récit. <strong>Imperfecto</strong> : circonstances, description, habitudes (arrière-plan). <strong>Pluscuamperfecto</strong> (había + participe) : action antérieure à un autre moment du passé. Connecteurs : al cabo de, un rato antes, inmediatamente.`,
+    questions:[
+      {type:'mcq', prompt:'Cuando llegó la policía, el ladrón ya ___ (escapar).', options:['había escapado','escapó','escapaba'], answer:0, explain:'Action antérieure à "llegó" → plus-que-parfait : había escapado.'},
+      {type:'fill', prompt:'Aquella noche ___ (llover) mucho y hacía frío.', answer:['llovía'], explain:'Circonstance / description → imparfait : llovía.'},
+      {type:'mcq', prompt:'De repente, alguien ___ (llamar) a la puerta.', options:['llamó','llamaba','había llamado'], answer:0, explain:'Action ponctuelle qui fait avancer l\'histoire → indéfini : llamó.'},
+      {type:'fill', prompt:'Eran las diez de la noche cuando ___ (sonar) el teléfono.', answer:['sonó'], explain:'"Eran las diez" = circonstance (imparfait) ; l\'événement ponctuel est à l\'indéfini : sonó.'},
+      {type:'mcq', prompt:'Yo ___ leyendo cuando se ___ la luz.', options:['estaba / fue','estuve / era','estaba / era'], answer:0, explain:'Circonstance en cours (estaba) + événement ponctuel (fue) qui l\'interrompt.'},
+      {type:'fill', prompt:'Cuando llegamos al cine, la película ya ___ (empezar).', answer:['había empezado'], explain:'Antérieur à "llegamos" → plus-que-parfait.'},
+      {type:'mcq', prompt:'"___ un momento después, oyó un ruido extraño." Complète avec le connecteur adéquat.', options:['Al cabo de','Porque','Mientras'], answer:0, explain:'"Al cabo de un momento" = un instant plus tard.'},
+      {type:'fill', prompt:'El testigo declaró que antes ya ___ (ver) al sospechoso.', answer:['había visto'], explain:'Antérieur au moment où il "declaró" → plus-que-parfait : había visto.'}
+    ]
+  },
+  {
+    id:4, icon:'🩺', title:'Gente sana', subtitle:'Consejos e imperativo',
+    grammar:`Impératif <strong>tú</strong> affirmatif = 3e pers. sing. du présent de l\'indicatif (verbes réguliers). Impératif <strong>tú</strong> négatif et impératif <strong>usted</strong> (aff. et nég.) = subjonctif présent. Irréguliers fréquents : hacer→haz, decir→di, ir→ve/vaya, poner→pon/ponga, salir→sal/salga. Adverbes en <code>-mente</code> à partir du féminin de l\'adjectif (responsable→responsablemente).`,
+    questions:[
+      {type:'mcq', prompt:'(tú) ___ (comer) más verduras y menos grasas.', options:['come','comes','comas'], answer:0, explain:'Impératif tú affirmatif régulier = forme "él/ella" du présent : come.'},
+      {type:'fill', prompt:'No ___ (tomar, tú) tanta sal, no es bueno para el corazón.', answer:['tomes'], explain:'Impératif négatif tú = subjonctif : no tomes.'},
+      {type:'mcq', prompt:'(usted) ___ (beber) mucha agua cada día.', options:['beba','bebe','bebería'], answer:0, explain:'Impératif "usted" = subjonctif présent : beba.'},
+      {type:'fill', prompt:'___ (hacer, tú) ejercicio cada día, te sentará bien.', answer:['haz'], explain:'"Hacer" est irrégulier à l\'impératif tú affirmatif : haz.'},
+      {type:'mcq', prompt:'No ___ (ir, tú) tan rápido en bicicleta, es peligroso.', options:['vayas','vas','vayan'], answer:0, explain:'Impératif négatif = subjonctif : no vayas.'},
+      {type:'fill', prompt:'Habla con tus compañeros ___ (responsable) sobre el tema.', answer:['responsablemente'], explain:'Adverbe en -mente à partir de "responsable" (invariable en genre).'},
+      {type:'mcq', prompt:'Me duele mucho ___ cabeza desde esta mañana.', options:['la','mi','una'], answer:0, explain:'Avec les parties du corps, on utilise l\'article défini (la), pas le possessif.'},
+      {type:'fill', prompt:'Deberías ___ (dormir) al menos ocho horas cada noche.', answer:['dormir'], explain:'"Deberías" + infinitif : c\'est une recommandation courante.'}
+    ]
+  },
+  {
+    id:5, icon:'💡', title:'Gente y cosas', subtitle:'Objetos, se impersonal y subjuntivo',
+    grammar:`<strong>Se impersonal</strong> : pour parler de manière générale, sans sujet précis ("se cena tarde", "se puede reciclar"). Dans une <strong>phrase relative</strong> : indicatif si l\'antécédent est connu/spécifique ("un cuchillo que corta bien"), <strong>subjonctif</strong> si l\'antécédent est indéfini, cherché ou inexistant ("busco un objeto que sirva para...").`,
+    questions:[
+      {type:'mcq', prompt:'En España, normalmente ___ cena bastante tarde.', options:['se','le','lo'], answer:0, explain:'"Se" impersonal pour une généralité.'},
+      {type:'fill', prompt:'Busco un objeto que ___ (servir) para cortar papel.', answer:['sirva'], explain:'Objet indéfini/cherché → subjonctif : sirva.'},
+      {type:'mcq', prompt:'Tengo un cuchillo que ___ (cortar) muy bien.', options:['corta','corte','cortaría'], answer:0, explain:'Objet précis et connu (tengo un cuchillo) → indicatif : corta.'},
+      {type:'fill', prompt:'Necesito algo que ___ (funcionar) sin pilas.', answer:['funcione'], explain:'Antécédent indéfini ("algo") → subjonctif : funcione.'},
+      {type:'mcq', prompt:'Este objeto ___ hace de metal reciclado.', options:['se','lo','le'], answer:0, explain:'"Se hace de..." = structure passive/impersonnelle avec se.'},
+      {type:'fill', prompt:'¿Conoces una tienda que ___ (vender) muebles antiguos?', answer:['venda'], explain:'On cherche une boutique indéterminée → subjonctif : venda.'},
+      {type:'mcq', prompt:'___ puede reciclar casi todo tipo de plástico hoy en día.', options:['Se','Le','Lo'], answer:0, explain:'"Se puede + infinitivo" = structure impersonnelle.'},
+      {type:'fill', prompt:'Quiero un móvil que ___ (tener) muy buena cámara.', answer:['tenga'], explain:'Antécédent souhaité, non spécifique → subjonctif : tenga.'}
+    ]
+  }
+];
+
+/* =========================================================
+   STATE / STORAGE
+   ========================================================= */
+const LS_KEY = 'b1_camino_progress_v1';
+function loadState(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(LS_KEY));
+    if(raw) return raw;
+  }catch(e){}
+  return { xp:0, streak:0, lastDate:null, units:{} };
+}
+function saveState(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+let state = loadState();
+
+let current = null; // {unit, qIndex, correctCount, answered:bool, hearts}
+
+/* =========================================================
+   RENDER: TOP BAR
+   ========================================================= */
+function renderTop(){
+  document.getElementById('xpCount').textContent = state.xp;
+  document.getElementById('streakCount').textContent = state.streak;
+  const heartsStat = document.getElementById('heartsStat');
+  const heartsEl = document.getElementById('hearts');
+  if(current){
+    heartsStat.classList.remove('hidden');
+    heartsEl.innerHTML = '';
+    for(let i=0;i<5;i++){
+      const filled = i < current.hearts;
+      heartsEl.innerHTML += heartSvg(filled);
+    }
+  } else {
+    heartsStat.classList.add('hidden');
+  }
+}
+function heartSvg(filled){
+  const c = filled ? 'var(--cochineal)' : 'var(--line)';
+  return `<span class="heart"><svg viewBox="0 0 24 24"><path fill="${c}" d="M12 21s-7.5-4.6-10-9.3C.4 8.3 2 4.8 5.4 4.1c2-.4 3.9.6 6.6 3 2.7-2.4 4.6-3.4 6.6-3C21.9 4.8 23.6 8.3 22 11.7 19.5 16.4 12 21 12 21z"/></svg></span>`;
+}
+
+/* =========================================================
+   RENDER: HOME TRAIL
+   ========================================================= */
+function unitStatus(id){
+  const u = state.units[id];
+  if(!u || !u.done){
+    if(id === 0) return 'current';
+    const prev = state.units[id-1];
+    return (prev && prev.done) ? 'current' : 'locked';
+  }
+  return 'done';
+}
+function renderTrail(){
+  const trail = document.getElementById('trail');
+  trail.innerHTML = '';
+  UNITS.forEach(u=>{
+    const status = unitStatus(u.id);
+    const stars = state.units[u.id] ? state.units[u.id].stars : 0;
+    const row = document.createElement('div');
+    row.className = 'node-row';
+    const starStr = status === 'done' ? '★'.repeat(stars)+'☆'.repeat(3-stars) : '';
+    row.innerHTML = `
+      <div class="node ${status}" data-id="${u.id}">
+        ${status==='locked' ? '🔒' : u.icon}
+        <span class="stars">${starStr}</span>
+      </div>
+      <div class="node-info">
+        <h3>${u.id}. ${u.title}</h3>
+        <p>${u.subtitle}</p>
+      </div>`;
+    const node = row.querySelector('.node');
+    if(status !== 'locked'){
+      node.addEventListener('click', ()=>startUnit(u.id));
+    }
+    trail.appendChild(row);
+  });
+}
+
+/* =========================================================
+   LESSON FLOW
+   ========================================================= */
+function startUnit(id){
+  const unit = UNITS.find(u=>u.id===id);
+  current = { unitId:id, qIndex:0, correctCount:0, answered:false, hearts:5 };
+  document.getElementById('grammarText').innerHTML = unit.grammar;
+  document.getElementById('grammarBox').removeAttribute('open');
+  showScreen('lesson');
+  renderQuestion();
+}
+
+function renderProgressbar(){
+  const unit = UNITS.find(u=>u.id===current.unitId);
+  const bar = document.getElementById('progressbar');
+  bar.innerHTML = '';
+  unit.questions.forEach((q,i)=>{
+    const seg = document.createElement('div');
+    seg.className = 'seg' + (i < current.qIndex ? ' filled' : '');
+    bar.appendChild(seg);
+  });
+}
+
+function renderQuestion(){
+  renderTop();
+  renderProgressbar();
+  const unit = UNITS.find(u=>u.id===current.unitId);
+  const q = unit.questions[current.qIndex];
+  current.answered = false;
+  const card = document.getElementById('qCard');
+
+  let promptHtml = q.prompt.replace('___', '<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+
+  let inner = `
+    <span class="unit-tag">${unit.id}. ${unit.title} · ${current.qIndex+1}/${unit.questions.length}</span>
+    <div class="prompt">${promptHtml}</div>`;
+
+  if(q.type === 'mcq'){
+    inner += `<div class="options" id="optsWrap">`;
+    q.options.forEach((opt,i)=>{
+      inner += `<button class="opt" data-i="${i}">${opt}</button>`;
+    });
+    inner += `</div>`;
+  } else {
+    inner += `<div class="fillrow">
+        <input type="text" id="fillInput" autocomplete="off" placeholder="Écris ta réponse en espagnol...">
+      </div>`;
+  }
+  inner += `<div id="feedbackWrap"></div>
+    <div class="actions"><button class="btn primary" id="checkBtn" disabled>Vérifier</button></div>`;
+
+  card.innerHTML = inner;
+
+  if(q.type === 'mcq'){
+    let selected = null;
+    card.querySelectorAll('.opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(current.answered) return;
+        card.querySelectorAll('.opt').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selected = parseInt(btn.dataset.i);
+        document.getElementById('checkBtn').disabled = false;
+      });
+    });
+    document.getElementById('checkBtn').addEventListener('click', ()=>checkAnswer(q, selected));
+  } else {
+    const input = document.getElementById('fillInput');
+    input.addEventListener('input', ()=>{
+      document.getElementById('checkBtn').disabled = input.value.trim().length === 0;
+    });
+    input.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' && !document.getElementById('checkBtn').disabled){
+        checkAnswer(q, input.value);
+      }
+    });
+    document.getElementById('checkBtn').addEventListener('click', ()=>checkAnswer(q, input.value));
+  }
+}
+
+function normalize(str){
+  return str.trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,''); // strip accents for lenient matching
+}
+
+function checkAnswer(q, userAnswer){
+  if(current.answered) return;
+  current.answered = true;
+  let isCorrect = false;
+  const card = document.getElementById('qCard');
+
+  if(q.type === 'mcq'){
+    isCorrect = userAnswer === q.answer;
+    card.querySelectorAll('.opt').forEach((btn,i)=>{
+      btn.disabled = true;
+      if(i === q.answer) btn.classList.add('correct');
+      else if(i === userAnswer) btn.classList.add('wrong');
+    });
+  } else {
+    const accepted = q.answer.map(normalize);
+    isCorrect = accepted.includes(normalize(userAnswer));
+    document.getElementById('fillInput').disabled = true;
+    document.getElementById('fillInput').style.borderColor = isCorrect ? 'var(--teal)' : 'var(--cochineal)';
+  }
+
+  const fb = document.getElementById('feedbackWrap');
+  if(isCorrect){
+    current.correctCount++;
+    state.xp += 10;
+    fb.innerHTML = `<div class="feedback ok">✅ ¡Correcto!<span class="explain">${q.explain}</span></div>`;
+  } else {
+    current.hearts--;
+    const correctText = q.type==='mcq' ? q.options[q.answer] : q.answer[0];
+    fb.innerHTML = `<div class="feedback ko">❌ Casi — la respuesta correcta es « ${correctText} »<span class="explain">${q.explain}</span></div>`;
+  }
+  saveState();
+  renderTop();
+
+  const actions = card.querySelector('.actions');
+  if(!isCorrect && current.hearts <= 0){
+    actions.innerHTML = `<button class="btn primary" id="nextBtn">Ver resultado</button>`;
+    document.getElementById('nextBtn').addEventListener('click', ()=>endLesson(true));
+  } else {
+    const unit = UNITS.find(u=>u.id===current.unitId);
+    const isLast = current.qIndex === unit.questions.length - 1;
+    actions.innerHTML = `<button class="btn primary" id="nextBtn">${isLast ? 'Terminar' : 'Continuar'}</button>`;
+    document.getElementById('nextBtn').addEventListener('click', ()=>{
+      if(isLast){ endLesson(false); }
+      else { current.qIndex++; renderQuestion(); }
+    });
+  }
+}
+
+function endLesson(outOfHearts){
+  if(outOfHearts){
+    showScreen('gameover');
+    return;
+  }
+  const unit = UNITS.find(u=>u.id===current.unitId);
+  const total = unit.questions.length;
+  const pct = current.correctCount / total;
+  const stars = pct === 1 ? 3 : pct >= 0.7 ? 2 : 1;
+  const xpGained = current.correctCount * 10;
+
+  const prevBest = state.units[current.unitId] ? state.units[current.unitId].stars : 0;
+  state.units[current.unitId] = { done:true, stars: Math.max(stars, prevBest) };
+
+  updateStreak();
+  saveState();
+
+  document.getElementById('sumCorrect').textContent = `${current.correctCount}/${total}`;
+  document.getElementById('sumXp').textContent = `+${xpGained}`;
+  document.getElementById('summaryStars').textContent = '★'.repeat(stars) + '☆'.repeat(3-stars);
+  showScreen('summary');
+}
+
+function updateStreak(){
+  const today = new Date().toISOString().slice(0,10);
+  if(state.lastDate === today) return;
+  if(state.lastDate){
+    const prev = new Date(state.lastDate);
+    const diffDays = Math.round((new Date(today) - prev) / 86400000);
+    state.streak = diffDays === 1 ? state.streak + 1 : 1;
+  } else {
+    state.streak = 1;
+  }
+  state.lastDate = today;
+}
+
+/* =========================================================
+   SCREEN NAVIGATION
+   ========================================================= */
+function showScreen(name){
+  ['home','lesson','summary','gameover'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden', s !== name);
+  });
+  if(name !== 'lesson') { /* hearts hidden via renderTop */ }
+  renderTop();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  current = null;
+  renderTrail();
+  showScreen('home');
+});
+document.getElementById('continueBtn').addEventListener('click', ()=>{
+  current = null;
+  renderTrail();
+  showScreen('home');
+});
+document.getElementById('retryBtn').addEventListener('click', ()=>{
+  startUnit(current.unitId);
+});
+document.getElementById('homeFromOverBtn').addEventListener('click', ()=>{
+  current = null;
+  renderTrail();
+  showScreen('home');
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+renderTrail();
+renderTop();
+showScreen('home');
+</script>
+</body>
+</html>
